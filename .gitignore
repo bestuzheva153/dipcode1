@@ -1,0 +1,7 @@
+target/
+.idea/
+*.iml
+
+README.md
+subscription-service/
+subscription-service.zip

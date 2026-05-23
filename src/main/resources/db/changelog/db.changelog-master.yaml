@@ -1,0 +1,135 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-file-tasks
+      author: codex
+      changes:
+        - createTable:
+            tableName: file_tasks
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: file_path
+                  type: varchar(1000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: priority
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attempts
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: max_attempts
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cancel_requested
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: metadata
+                  type: varchar(2000)
+              - column:
+                  name: result
+                  type: varchar(4000)
+              - column:
+                  name: error_message
+                  type: varchar(4000)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+              - column:
+                  name: started_at
+                  type: timestamp with time zone
+              - column:
+                  name: finished_at
+                  type: timestamp with time zone
+              - column:
+                  name: next_run_at
+                  type: timestamp with time zone
+        - createIndex:
+            tableName: file_tasks
+            indexName: idx_file_tasks_status_next_run
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: next_run_at
+        - createIndex:
+            tableName: file_tasks
+            indexName: idx_file_tasks_type_created
+            columns:
+              - column:
+                  name: type
+              - column:
+                  name: created_at
+  - changeSet:
+      id: 002-create-task-status-history
+      author: codex
+      changes:
+        - createTable:
+            tableName: task_status_history
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: task_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: message
+                  type: varchar(1000)
+              - column:
+                  name: changed_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: task_status_history
+            baseColumnNames: task_id
+            referencedTableName: file_tasks
+            referencedColumnNames: id
+            constraintName: fk_task_status_history_task
+            onDelete: CASCADE
+        - createIndex:
+            tableName: task_status_history
+            indexName: idx_task_status_history_task_changed
+            columns:
+              - column:
+                  name: task_id
+              - column:
+                  name: changed_at

@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: task-queue-service
+  datasource:
+    url: jdbc:h2:mem:taskqueue;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+  h2:
+    console:
+      enabled: true
+
+app:
+  task-queue:
+    max-concurrent-tasks: 2
+    max-attempts: 3
+    processing-delay: 2s
+    stuck-timeout: 10m
+    scheduler-enabled: true
+    scheduler-delay: 10000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: jdbc:postgresql://localhost:5432/taskqueue
+    username: taskqueue
+    password: taskqueue
+    driver-class-name: org.postgresql.Driver
